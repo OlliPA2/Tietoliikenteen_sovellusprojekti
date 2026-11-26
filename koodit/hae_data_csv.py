@@ -27,7 +27,7 @@ try:
     kursori = yhteys.cursor()
 
     kysely = """
-        SELECT *
+        SELECT sensorvalue_a, sensorvalue_b, sensorvalue_c, sensorvalue_d
         FROM rawdata
     """
 

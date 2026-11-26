@@ -28,10 +28,9 @@ cursor = db.cursor()
 
 sql = """
 INSERT INTO rawdata
-(groupid,
- sensorvalue_a, sensorvalue_b, sensorvalue_c,
+(sensorvalue_a, sensorvalue_b, sensorvalue_c,
  sensorvalue_d)
-VALUES (%s, %s, %s, %s, %s)
+VALUES (%s, %s, %s, %s)
 """
 
 async def scan():
@@ -64,7 +63,7 @@ def handle_notification(_sender, data: bytearray):
         print(f"väärä pituus {len(data)} tavua: {data.hex()}")
         return
     for x, y, z, suunta in struct.iter_unpack(DATA_FORMAT, data):
-        values = (25, x, y, z, suunta)
+        values = (x, y, z, suunta)
         cursor.execute(sql, values)
         db.commit()
         print(f"{time.time():.3f}  x={x}  y={y}  z={z}  suunta={suunta}")
