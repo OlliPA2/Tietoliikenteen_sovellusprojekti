@@ -3,6 +3,9 @@
 #include "confusion.h"
 #include "adc.h"
 #include "keskipisteet.h"
+#include "random_forest_model.h"
+
+#define USE_RANDOM_FOREST 0   // 1 = random forest, 0 = k means
 
 /* 
   K-means algorithm should provide 6 center points with
@@ -91,13 +94,24 @@ void makeOneClassificationAndUpdateConfusionMatrix(int direction)
    **************************************/
    float mittaukset[100][3] = {0};
 
+   if (USE_RANDOM_FOREST){
+      printk("Käytössä RandomForest!!!!!!!!!\n");
+   }else{
+         printk("Käytössä k-means!!!!!!!!!\n");
+   }
+   int voittaja; 
 	for (int i = 0; i < 100; i++) {
-	   struct Measurement m = readADCValue();
-      float x = m.x;
-      float y = m.y;
-      float z = m.z;
-      int voittaja = calculateDistanceToAllCentrePointsAndSelectWinner(x, y, z);
-      CM[direction][voittaja]++;
+	   struct Measurement m = readADCValue();      // YKSI mittaus
+
+      if (USE_RANDOM_FOREST){
+         double xyz[3] = {m.x, m.y, m.z};            // rf_predict haluaa taulukon
+         voittaja = rf_predict(xyz);             // YKSI luokittelu
+      }
+      else{
+         voittaja = calculateDistanceToAllCentrePointsAndSelectWinner(m.x, m.y, m.z);
+      }
+
+      CM[direction][voittaja]++;                  // päivitä matriisi
    }
 
 	printk("100 mittausta kasitelty\n");
@@ -125,7 +139,6 @@ int calculateDistanceToAllCentrePointsAndSelectWinner(float x,float y,float z)
 
    int voittaja = findMin(Etaisyydet, 6);
 
-   printk("Make your own implementation for this function if you need this\n");
    return voittaja;
 }
 
