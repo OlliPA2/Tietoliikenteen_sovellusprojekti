@@ -2,8 +2,12 @@ import mysql.connector
 from dotenv import load_dotenv
 import os
 import csv
+from pathlib import Path
 
 load_dotenv()
+
+# CSV tallennetaan koneoppimisen kansioon, josta opetusskriptit sen lukevat
+CSV_TIEDOSTO = Path(__file__).resolve().parent.parent / "koneoppiminen" / "kiihtyvyysdata_mysql.csv"
 
 DB_HOST = os.getenv("DB_HOST")
 DB_PORT = int(os.getenv("DB_PORT", 3306))
@@ -38,7 +42,7 @@ try:
     rivit = kursori.fetchall()
 
     with open(
-        "kiihtyvyysdata_mysql.csv",
+        CSV_TIEDOSTO,
         "w",
         newline="",
         encoding="utf-8-sig"
@@ -51,7 +55,7 @@ try:
 
     print("Mittaukset haettu onnistuneesti")
     print("Haettuja rivejä:", len(rivit))
-    print("Tallennettu tiedostoon kiihtyvyysdata_mysql.csv")
+    print("Tallennettu tiedostoon", CSV_TIEDOSTO)
 
 except mysql.connector.Error as virhe:
     print("MySQL-yhteydessä tapahtui virhe:", virhe)

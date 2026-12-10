@@ -3,7 +3,7 @@
 !.env.example
 config.php
 
-koodit/kiihtyvyysdata_mysql.csv
+kiihtyvyysdata_mysql.csv
 
 __pycache__/
 *.py[cod]
